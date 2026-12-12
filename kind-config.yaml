@@ -1,0 +1,28 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: k8s-lab10
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker
+
+
+# STEP 1
+# istioctl install --set profile=ambient --skip-confirmation
+# kubectl get crd gateways.gateway.networking.k8s.io &> /dev/null || \
+# kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/experimental-install.yaml
+
+# STEP 2
+# kubectl annotate gateway bookinfo-gateway networking.istio.io/service-type=ClusterIP --namespace=default
+# kubectl port-forward svc/bookinfo-gateway-istio 8080:80
+
+# STEP 3
+# kubectl label namespace default istio.io/dataplane-mode=ambient
+# istioctl dashboard kiali
+
+# STEP 4
+# kubectl exec deploy/curl -- curl -s "http://productpage:9080/productpage"
+# istioctl waypoint apply --enroll-namespace --wait
+# kubectl exec deploy/curl -- curl -s "http://productpage:9080/productpage" -X DELETE
+# kubectl exec deploy/reviews-v1 -- curl -s http://productpage:9080/productpage
+# kubectl exec deploy/curl -- curl -s http://productpage:9080/productpage | grep -o "<title>.*</title>"
