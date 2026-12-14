@@ -1,0 +1,12 @@
+# Limit the policy to details, not the entire default namespace.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: demo-details-strict
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: details
+  mtls:
+    mode: STRICT

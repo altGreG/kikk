@@ -1,0 +1,28 @@
+# Generate real GET requests from inside the ambient mesh.
+# Prometheus and Kiali themselves are already in tools/ in the repository.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-traffic
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-traffic
+  template:
+    metadata:
+      labels:
+        app: demo-traffic
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: curl
+          image: curlimages/curl:8.12.1
+          command: ["sh", "-c"]
+          args:
+            - |
+              while true; do
+                curl -sS --max-time 5 -o /dev/null -w 'productpage HTTP %{http_code}\n' http://productpage:9080/productpage || true
+                sleep 1
+              done

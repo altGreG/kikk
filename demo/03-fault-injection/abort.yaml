@@ -1,0 +1,23 @@
+# Istio VirtualService on an ambient waypoint: Alpha.
+# Remove HTTPRoute demo-reviews before applying this manifest.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: demo-reviews-fault
+  namespace: default
+spec:
+  hosts:
+    - reviews.default.svc.cluster.local
+  gateways:
+    - mesh
+  http:
+    - fault:
+        abort:
+          httpStatus: 503
+          percentage:
+            value: 100
+      route:
+        - destination:
+            host: reviews-v1.default.svc.cluster.local
+            port:
+              number: 9080
