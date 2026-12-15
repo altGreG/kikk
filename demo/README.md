@@ -78,6 +78,62 @@ Pokaż manifest `01-architecture/waypoint.yaml` i przypisanie do serwisu:
 ```bash
 kubectl -n default get svc reviews -L istio.io/use-waypoint
 ```
+#### 2.1. Istioctl – diagnostyka Service Mesh
+
+**Powiedz:** `kubectl` pozwala nam zarządzać zasobami Kubernetes,
+natomiast `istioctl` umożliwia zajrzenie do wewnętrznej konfiguracji
+Istio i diagnozowanie problemów z komunikacją.
+
+**Sprawdzenie wersji Istio:**
+
+```bash
+istioctl version
+```
+
+Wyświetla wersję klienta, control plane i komponentów data plane.
+
+**Sprawdzenie workloadów w Ambient Mesh:**
+
+```bash
+istioctl ztunnel-config workloads
+```
+
+Zwróć uwagę na kolumnę `PROTOCOL`. Protokół `HBONE` oznacza,
+że workload jest skonfigurowany do komunikacji przez tunel Istio
+z wykorzystaniem mTLS. Możemy sprawdzić, które workloady
+należą do Ambient Mesh.
+
+**Sprawdzenie przypisania waypointa:**
+
+```bash
+istioctl ztunnel-config services
+```
+
+W kolumnie `WAYPOINT` dla serwisu `reviews` powinien
+pojawić się `demo-waypoint`.
+
+**Sprawdzenie poprawności konfiguracji:**
+
+```bash
+istioctl analyze -n default
+```
+
+Narzędzie analizuje konfigurację i wykrywa potencjalne błędy
+oraz nieprawidłowości w konfiguracji Istio.
+
+**Powiedz:** Dzięki istioctl możemy sprawdzić, czy nasze
+manifesty są poprawne oraz czy konfiguracja została
+przekazana do proxy.
+
+#### Dodatkowe przydatne komendy istioctl
+
+| Komenda | Zastosowanie |
+|---|---|
+| `istioctl proxy-status` | Stan synchronizacji konfiguracji proxy z istiod |
+| `istioctl waypoint list` | Lista waypointów |
+| `istioctl ztunnel-config certificates` | Podgląd certyfikatów wykorzystywanych przez ztunnel |
+| `istioctl ztunnel-config policies` | Podgląd polityk załadowanych do ztunnel |
+| `istioctl dashboard kiali` | Uruchomienie lokalnego dostępu do Kiali |
 
 ### 3. Canary Deployment + rollback
 
