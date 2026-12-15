@@ -78,6 +78,64 @@ Pokaż manifest `01-architecture/waypoint.yaml` i przypisanie do serwisu:
 ```bash
 kubectl -n default get svc reviews -L istio.io/use-waypoint
 ```
+#### Porównanie Sidecar vs Ambient
+
+Istio oferuje dwa tryby działania Data Plane: Sidecar i Ambient.
+
+| Cecha | Sidecar | Ambient |
+|---|---|---|
+| Architektura | Proxy Envoy w każdym podzie | Współdzielone proxy |
+| Obsługa L4 | Envoy | ztunnel |
+| Obsługa L7 | Envoy | Opcjonalny Waypoint |
+| Dodanie aplikacji do mesh | Zwykle wymaga restartu poda | Bez restartu istniejących podów bez sidecarów |
+| Zużycie zasobów | Dodatkowe proxy w każdym podzie | Współdzielone zasoby proxy |
+| mTLS | Tak | Tak |
+| Routing HTTP | Envoy | Waypoint |
+| Obserwowalność | L4 i L7 | L4, opcjonalnie L7 |
+| Dojrzałość | Dłużej rozwijany | Nowsza architektura |
+
+**Powiedz:** W klasycznym Istio każdy pod posiada dodatkowy
+kontener Envoy. Ambient rozdziela funkcjonalności na dwie
+warstwy: ztunnel obsługuje L4, natomiast Waypoint zapewnia
+funkcjonalności L7 tam, gdzie są potrzebne.
+
+Dzięki temu możemy wdrożyć mTLS i podstawowe polityki
+bezpieczeństwa bez uruchamiania dodatkowego proxy
+w każdym podzie.
+
+**Pokaż:**
+
+kubectl get pods -n default
+
+Pody aplikacji Bookinfo posiadają jeden kontener (1/1),
+ponieważ korzystamy z Ambient Mesh.
+
+```mermaid
+flowchart TB
+    subgraph Sidecar
+        direction LR
+        subgraph Pod1
+            A[Aplikacja]
+            E1[Envoy]
+            A <--> E1
+        end
+        subgraph Pod2
+            B[Aplikacja]
+            E2[Envoy]
+            E2 <--> B
+        end
+        E1 <-->|mTLS| E2
+    end
+
+    subgraph Ambient
+        direction LR
+        C[Aplikacja] <--> Z1[ztunnel]
+        Z1 <-->|mTLS| W[Waypoint L7 - opcjonalny]
+        W <-->|mTLS| Z2[ztunnel]
+        Z2 <--> D[Aplikacja]
+    end
+```
+
 #### 2.1. Istioctl – diagnostyka Service Mesh
 
 **Powiedz:** `kubectl` pozwala nam zarządzać zasobami Kubernetes,
