@@ -21,18 +21,6 @@ Otwórz [Bookinfo](http://localhost:8080/productpage) i [Kiali](http://localhost
 
 > Nie wykonuj `kubectl apply -f 02-canary/`: trzy pliki opisują ten sam obiekt w różnych stanach. Stosuj je pojedynczo, zgodnie ze scenariuszem.
 
-## Scenariusz na żywo
-
-| Czas | Temat | Co widać |
-|---|---|---|
-| 0:00–1:00 | Po co Istio? | Bookinfo i idea service mesh |
-| 1:00–2:30 | Ambient | ztunnel, waypoint, pody 1/1 |
-| 2:30–4:30 | Canary + rollback | 100/0 → 80/20 → 100/0 |
-| 4:30–6:00 | Fault Injection | HTTP 503 i odzyskanie 200 |
-| 6:00–8:00 | mTLS | dostęp z mesh i blokada spoza mesh |
-| 8:00–9:30 | Kiali | graf, metryki, kłódki |
-| 9:30–10:00 | Podsumowanie | integracje i zastosowanie |
-
 ### 1. Po co nam Istio?
 
 **Powiedz:** Kubernetes uruchamia i łączy kontenery, ale nie rozwiązuje automatycznie wszystkich problemów komunikacji między mikroserwisami. Istio to service mesh — wspólna warstwa odpowiedzialna za zarządzanie ruchem, bezpieczeństwo i telemetrię połączeń. Aplikacje nadal mogą używać zwykłego HTTP.

@@ -4,7 +4,7 @@
 
 **Kubernetes · Istio 1.32.1 · Gateway API · Bookinfo · Kiali**
 
-[Bookinfo](http://localhost:8080/productpage) · [Kiali](http://localhost:20001/kiali) · [Repozytorium](https://github.com/altGreG/kikk/tree/demo)
+[Bookinfo](http://localhost:8080/productpage) · [Kiali](http://localhost:20001/kiali)
 
 ## 1. Czym jest Istio?
 
@@ -24,25 +24,16 @@ Istio to **Service Mesh** – warstwa zarządzająca komunikacją usług bez zmi
 ## 2. Architektura: Sidecar vs Ambient
 
 ```mermaid
-flowchart TB
-    subgraph SC["Sidecar"]
-        direction LR
-        subgraph SP1["Pod 1"]
-            SA["Aplikacja"] <--> E1["Envoy"]
-        end
-        subgraph SP2["Pod 2"]
-            E2["Envoy"] <--> SB["Aplikacja"]
-        end
-        E1 <-->|mTLS| E2
-    end
-
-    subgraph AM["Ambient – przykład ścieżki L7"]
-        direction LR
-        AP1["Pod 1<br/>Aplikacja"] <--> Z1["ztunnel<br/>L4"]
-        Z1 <-->|HBONE / mTLS| W["Waypoint<br/>Envoy L7"]
-        W <-->|HBONE / mTLS| Z2["ztunnel<br/>L4"]
-        Z2 <--> AP2["Pod 2<br/>Aplikacja"]
-    end
+flowchart LR
+    Browser[Przeglądarka] --> Ingress[Ingress Gateway]
+    Ingress --> P[productpage]
+    P --> Z1[ztunnel źródłowy]
+    Z1 -- mTLS / HBONE --> W[Waypoint: Envoy L7]
+    W -- mTLS / HBONE --> Z2[ztunnel docelowy]
+    Z2 --> R[reviews v1 / v2 / v3]
+    I[istiod: control plane] -. konfiguracja i tożsamość .-> Z1
+    I -. konfiguracja .-> W
+    I -. konfiguracja i tożsamość .-> Z2
 ```
 
 | Komponent | Rola |
@@ -273,5 +264,3 @@ Kiali wizualizuje stan mesh na podstawie konfiguracji oraz danych telemetrycznyc
 - [VirtualService i funkcje L7 w Ambient](https://istio.io/latest/docs/ambient/usage/l7-features/)
 - [PeerAuthentication](https://istio.io/latest/docs/reference/config/security/peer_authentication/)
 - [Kiali – Ambient](https://kiali.io/docs/faq/ambient/)
-
-[Pełna instrukcja uruchomienia i scenariusz demo](README.md)
