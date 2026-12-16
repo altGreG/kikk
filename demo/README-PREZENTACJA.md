@@ -21,7 +21,7 @@ Istio to **Service Mesh** – warstwa zarządzająca komunikacją usług bez zmi
 
 ---
 
-## 2. Architektura: Sidecar vs Ambient
+## 2. Architektura: Ambient
 
 ```mermaid
 flowchart LR
